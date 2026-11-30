@@ -1684,6 +1684,7 @@
       void activePanel.offsetWidth;
       activePanel.classList.add("panel-enter");
     }
+    window.scrollTo({ top: 0, behavior: "smooth" });
     if (tabId === "trayTab") renderTray();
     if (tabId === "glossaryTab") renderGlossaryList();
     if (tabId === "practiceTab") renderPracticeCard();
