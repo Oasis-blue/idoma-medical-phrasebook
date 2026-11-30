@@ -781,26 +781,23 @@ select:focus, input:focus, textarea:focus {
   box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
 }
 
-/* Mobile-first thumb-reachable bottom bar */
+/* Mobile: same sticky top bar as desktop, compact and thumb-scrollable */
 @media (max-width: 768px) {
-  body { padding-bottom: calc(68px + env(safe-area-inset-bottom, 0px)); }
+  body { padding-bottom: 24px; }
   .tabs-nav {
-    position: fixed;
-    top: auto;
-    bottom: 0;
-    left: 0;
-    right: 0;
+    position: sticky;
+    top: 0;
     z-index: 900;
-    margin: 0;
+    margin: 0 -16px 12px;
     padding: 8px 10px;
-    padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px));
     background: var(--surface);
-    border-top: 1px solid var(--border);
-    box-shadow: 0 -4px 16px rgba(16, 42, 34, 0.08);
+    border-bottom: 1px solid var(--border);
+    box-shadow: 0 4px 16px rgba(16, 42, 34, 0.1);
     flex-wrap: nowrap;
     overflow-x: auto;
     justify-content: flex-start;
     scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
   }
   .tabs-nav::-webkit-scrollbar { display: none; }
   .tab-btn {
@@ -810,6 +807,6 @@ select:focus, input:focus, textarea:focus {
     flex-shrink: 0;
   }
   .notice-banner {
-    bottom: 76px;
+    bottom: 18px;
   }
 }
