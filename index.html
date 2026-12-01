@@ -44,7 +44,7 @@
     @media (prefers-reduced-motion: reduce) { #splash, #splash * { animation: none !important; transition: none !important; } }
   </style>
 
-  <!-- Splash: shown on every page load for 4 seconds, tap to skip -->
+  <!-- Splash: shown on every page load for 3 seconds, tap to skip -->
   <div id="splash" role="img" aria-label="Ɛlā k'ín'ɛcí, communication in the hospital">
     <div class="sp-emblem" aria-hidden="true">
       <svg width="56" height="56" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -74,7 +74,7 @@
         setTimeout(function () { if (el) el.remove(); }, 650);
       };
       el.addEventListener("click", hide);
-      setTimeout(hide, 4000); // how long the splash stays, in milliseconds
+      setTimeout(hide, 3000); // how long the splash stays, in milliseconds
     })();
   </script>
   <!-- Clinical Safety Disclaimer -->
