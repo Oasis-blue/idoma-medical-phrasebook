@@ -1,0 +1,27 @@
+name: Phrasebook validation
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Check application JavaScript syntax
+        run: |
+          node --check js/app.js
+          node --check js/db.js
+          node --check js/audio-matcher.js
+          node --check js/clinical-search.js
+          node --check js/config.js
+          node --check sw.js
