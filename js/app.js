@@ -36,6 +36,8 @@
       }
     });
     document.querySelectorAll("[data-alala-label]").forEach((el) => { el.textContent = full; });
+    const needOpt = document.querySelector("#statusFilter option[value='needAlala']");
+    if (needOpt) needOpt.textContent = `Needs ${short} form`;
     document.querySelectorAll("input[placeholder]").forEach((el) => {
       if (el.dataset.phOrig === undefined) {
         if (!/Alala/.test(el.placeholder)) return;
@@ -236,6 +238,17 @@
   })();
 
   const isGlossary = (p) => p && p.entry_kind === "glossary";
+  const TODO_FILTERS = ["missing", "needIdoma", "needAlala", "noAudio"];
+  const hasText = (v) => String(v || "").trim().length > 0;
+  const matchesStatus = (p) => {
+    switch (activeStatus) {
+      case "ALL": return true;
+      case "needIdoma": return !hasText(p.idoma);
+      case "needAlala": return hasText(p.idoma) && !hasText(p.alala);
+      case "noAudio": return !audioMap[p.id];
+      default: return p.status === activeStatus;
+    }
+  };
   const clinicalPhrases = () => phrases.filter((p) => !isGlossary(p));
 
   let practiceSection = "ALL";
@@ -512,7 +525,7 @@
     const q = ($("searchInput")?.value || "").trim();
     const basePool = clinicalPhrases().filter((p) => {
       if (activeSection !== "ALL" && p.section !== activeSection) return false;
-      if (activeStatus !== "ALL" && p.status !== activeStatus) return false;
+      if (!matchesStatus(p)) return false;
       if (dialectOnly && !p.alala && !p.variationLabel) return false;
       return true;
     });
@@ -529,7 +542,7 @@
       // Glossary entries only surface when searching, never on the default list
       let gloss = [];
       if (activeSection === "ALL" && !dialectOnly) {
-        const gPool = phrases.filter((p) => isGlossary(p) && (activeStatus === "ALL" || p.status === activeStatus));
+        const gPool = ["needIdoma", "needAlala"].includes(activeStatus) ? [] : phrases.filter((p) => isGlossary(p) && matchesStatus(p));
         gloss = window.ClinicalSearch.searchAndRank(gPool, q).slice(0, 30).map((item) => ({
           ...item.phrase,
           _matchedVia: item.matchedVia,
@@ -709,7 +722,39 @@
     });
   }
 
+  function renderTodoChips() {
+    const box = $("todoChips");
+    if (!box) return;
+    const cl = clinicalPhrases();
+    const counts = {
+      missing: cl.filter((p) => p.status === "missing").length,
+      needIdoma: cl.filter((p) => !hasText(p.idoma)).length,
+      needAlala: cl.filter((p) => hasText(p.idoma) && !hasText(p.alala)).length,
+      noAudio: cl.filter((p) => !audioMap[p.id]).length
+    };
+    const defs = [
+      ["missing", "Pending / blank"],
+      ["needIdoma", "Needs Idoma form"],
+      ["needAlala", `Needs ${alalaShort()} form`],
+      ["noAudio", "Needs audio"]
+    ];
+    box.innerHTML = '<span class="muted small-note" style="align-self:center;">To do:</span>'
+      + defs.map(([k, label]) => `<button type="button" class="sec-pill ${activeStatus === k ? "active" : ""}" data-todo="${k}">${escapeHtml(label)} (${counts[k]})</button>`).join("");
+    box.querySelectorAll("[data-todo]").forEach((b) => {
+      b.addEventListener("click", () => {
+        const k = b.getAttribute("data-todo");
+        activeStatus = activeStatus === k ? "ALL" : k;
+        const sel = $("statusFilter");
+        if (sel) sel.value = activeStatus;
+        renderPhrases();
+      });
+    });
+    const copyBtn = $("copyListBtn");
+    if (copyBtn) copyBtn.hidden = !TODO_FILTERS.includes(activeStatus);
+  }
+
   function renderPhrases() {
+    renderTodoChips();
     const listEl = $("phraseList");
     const fallbackEl = $("fallbackBox");
     const countEl = $("resultCount");
@@ -1916,6 +1961,20 @@
     $("audioDialect")?.addEventListener("change", refreshSpokenPrefill);
     $("audioSpokenText")?.addEventListener("focus", () => {
       if (!$("audioSpokenText").value) refreshSpokenPrefill();
+    });
+
+    // Copy the current work queue as plain text (for WhatsApp, etc.)
+    $("copyListBtn")?.addEventListener("click", async () => {
+      const labels = { missing: "Pending / blank", needIdoma: "Needs Idoma form", needAlala: `Needs ${alalaShort()} form`, noAudio: "Needs audio" };
+      const items = getFilteredPhrases().filter((p) => !p._glossary).slice(0, 400);
+      const lines = items.map((p, i) => `${i + 1}. ${p.english}  [${p.section}]`);
+      const text = `Idoma Medical Phrasebook: ${labels[activeStatus] || "list"} (${items.length})\n\n${lines.join("\n")}`;
+      try {
+        await navigator.clipboard.writeText(text);
+        setStatusBanner(`Copied ${items.length} terms. Paste them into WhatsApp or a document.`, "success");
+      } catch (_) {
+        window.prompt("Copy this list:", text);
+      }
     });
 
     // Privacy toggle for anonymous usage counts
