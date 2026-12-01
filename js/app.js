@@ -1968,7 +1968,7 @@
       const labels = { missing: "Pending / blank", needIdoma: "Needs Idoma form", needAlala: `Needs ${alalaShort()} form`, noAudio: "Needs audio" };
       const items = getFilteredPhrases().filter((p) => !p._glossary).slice(0, 400);
       const lines = items.map((p, i) => `${i + 1}. ${p.english}  [${p.section}]`);
-      const text = `Idoma Medical Phrasebook: ${labels[activeStatus] || "list"} (${items.length})\\n\\n${lines.join("\\n")}`;
+      const text = `Idoma Medical Phrasebook: ${labels[activeStatus] || "list"} (${items.length})\n\n${lines.join("\n")}`;
       try {
         await navigator.clipboard.writeText(text);
         setStatusBanner(`Copied ${items.length} terms. Paste them into WhatsApp or a document.`, "success");
