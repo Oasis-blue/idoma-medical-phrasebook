@@ -16,7 +16,7 @@
 </head>
 <body>
   <style id="splashStyles">
-    #disclaimerBar[hidden], #viewNoticeBtn[hidden] { display: none !important; }
+    #disclaimerBar[hidden], #viewNoticeBtn[hidden], #copyListBtn[hidden] { display: none !important; }
     #splash {
       position: fixed; inset: 0; z-index: 10000;
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
@@ -165,7 +165,7 @@
     <div id="systemNotice" class="notice-banner" role="status" aria-live="polite" hidden></div>
 
     <!-- Navigation Tabs -->
-    <nav class="tabs-nav" aria-label="Main Sections" role="tablist">
+     <nav class="tabs-nav" aria-label="Main Sections" role="tablist">
       <button type="button" role="tab" aria-selected="true" aria-controls="finderTab" id="tab-finderTab" class="tab-btn active" data-tab="finderTab">Phrase Finder</button>
       <button type="button" role="tab" aria-selected="false" aria-controls="trayTab" id="tab-trayTab" tabindex="-1" class="tab-btn" data-tab="trayTab">Bedside Tray <span id="trayCountBadge" class="count-badge">0</span></button>
       <button type="button" role="tab" aria-selected="false" aria-controls="practiceTab" id="tab-practiceTab" tabindex="-1" class="tab-btn" data-tab="practiceTab">Pronunciation &amp; Recall</button>
@@ -192,6 +192,9 @@
             <option value="verified">Verified Only</option>
             <option value="unconfirmed">Unconfirmed (?)</option>
             <option value="missing">Pending / Blank</option>
+            <option value="needIdoma">Needs Idoma form</option>
+            <option value="needAlala">Needs Enone form</option>
+            <option value="noAudio">Needs audio</option>
           </select>
 
           <button type="button" id="alalaFilterBtn" class="btn btn-secondary" title="Show entries with dialect or phrasing variations">
@@ -207,8 +210,11 @@
         <div id="sectionPills" class="section-pills" aria-label="Filter by clinical section"></div>
       </div>
 
+      <div id="todoChips" class="section-pills" aria-label="Work queue" style="margin-top:8px;"></div>
+
       <div class="results-meta-row">
         <span id="resultCount" class="muted small-note">Loading clinical phrases...</span>
+        <button type="button" id="copyListBtn" class="btn-link" hidden>Copy this list</button>
         <button type="button" id="quickRequestBtn" class="btn-link">+ Request missing term / Volunteer</button>
       </div>
 
@@ -218,7 +224,7 @@
     </section>
 
     <!-- 2. BEDSIDE TRAY TAB -->
-    <!-- COMMON TERMS TAB -->
+      <!-- COMMON TERMS TAB -->
     <section id="glossaryTab" class="tab-panel" role="tabpanel" aria-labelledby="tab-glossaryTab" hidden>
       <div class="panel">
         <div class="panel-header-row">
@@ -249,6 +255,7 @@
     </section>
 
     <section id="trayTab" class="tab-panel" role="tabpanel" aria-labelledby="tab-trayTab" hidden>
+  
       <div class="panel">
         <div class="panel-header-row">
           <div>
@@ -258,7 +265,7 @@
           <button type="button" id="clearTrayBtn" class="btn btn-sm btn-ghost">Clear Tray</button>
         </div>
         <div id="trayEmptyState" class="empty-state">
-          <svg class="empty-illust" width="128" height="84" viewBox="0 0 128 84" fill="none" aria-hidden="true">
+           <svg class="empty-illust" width="128" height="84" viewBox="0 0 128 84" fill="none" aria-hidden="true">
             <rect x="14" y="30" width="62" height="42" rx="9" fill="var(--surface-alt)" stroke="var(--accent)" stroke-width="2" />
             <rect x="23" y="41" width="30" height="5" rx="2.5" fill="var(--accent)" opacity="0.55" />
             <rect x="23" y="52" width="44" height="5" rx="2.5" fill="var(--border)" />
