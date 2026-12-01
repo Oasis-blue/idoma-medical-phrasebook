@@ -1902,11 +1902,8 @@
         if (!englishVal) throw new Error("English term or question is required.");
 
         const subType = session ? rawType : "term_request";
-        const dialectLabel = $("subDialectLabel")?.value || "";
+        // Clinical / cultural notes are free text. Never inject dialect labels here.
         const rawClinical = $("subClinical").value.trim();
-        const combinedClinical = dialectLabel && $("subAlala")?.value.trim()
-          ? `[${dialectLabel} Variant] ${rawClinical}`.trim()
-          : rawClinical;
 
         await DB.submitPhraseOrRequest({
           submission_type: subType,
@@ -1921,7 +1918,7 @@
           syllables: $("subSyllables").value.trim(),
           phonetic_hint: $("subPhonetic").value.trim(),
           tone_note: $("subTone").value.trim(),
-          clinical_note: combinedClinical,
+          clinical_note: rawClinical,
           proposed_status: $("subStatus").value,
           requester_label: $("subRequester")?.value.trim() || "Public user"
         }, session);
