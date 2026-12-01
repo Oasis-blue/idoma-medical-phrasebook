@@ -8,13 +8,15 @@
     tray: "idoma_pb_tray_v1"
   };
 
+  // Public/demo defaults are credits metadata only. Never ship contributor secrets or
+  // admin privileges in a browser bundle; authentication must be verified by Supabase.
   const DEFAULT_CONTRIBUTORS = [
-    { id: "c-alex", full_name: "Alex Sunday Okoh", role_title: "Author & Lead Builder", access_code: "ADMIN-FUHSO-01", is_admin: true, show_in_credits: true, is_active: true, daily_submission_limit: 200, daily_audio_limit: 200, notes: "300-level MBBS student, FUHSO" },
-    { id: "c-grace", full_name: "Grace Adini", role_title: "Translation", access_code: "CONT-GRACE-01", is_admin: false, show_in_credits: true, is_active: true, daily_submission_limit: 50, daily_audio_limit: 50, notes: "Translation contributor" },
-    { id: "c-ben", full_name: "Ben Odeh", role_title: "Dialect review", access_code: "CONT-BEN-01", is_admin: false, show_in_credits: true, is_active: true, daily_submission_limit: 50, daily_audio_limit: 50, notes: "Dialect review contributor" },
-    { id: "c-jude", full_name: "Dr Jude A", role_title: "Clinical accuracy review", access_code: "CONT-JUDE-01", is_admin: false, show_in_credits: true, is_active: true, daily_submission_limit: 50, daily_audio_limit: 50, notes: "Clinical accuracy reviewer" },
-    { id: "c-james", full_name: "James Gabriel", role_title: "Proofreading", access_code: "CONT-JAMES-01", is_admin: false, show_in_credits: true, is_active: true, daily_submission_limit: 50, daily_audio_limit: 50, notes: "Proofreading contributor" },
-    { id: "c-peace", full_name: "Peace Onogwu", role_title: "Alala (Orokam) translation", access_code: "CONT-PEACE-01", is_admin: false, show_in_credits: true, is_active: true, daily_submission_limit: 50, daily_audio_limit: 50, notes: "Alala (Orokam) dialect contributor" }
+    { id: "c-alex", full_name: "Alex Sunday Okoh", role_title: "Author & Lead Builder", is_admin: false, show_in_credits: true, is_active: true, daily_submission_limit: 200, daily_audio_limit: 200, notes: "Author & Lead Builder" },
+    { id: "c-grace", full_name: "Grace Adini", role_title: "Translation", is_admin: false, show_in_credits: true, is_active: true, daily_submission_limit: 50, daily_audio_limit: 50, notes: "Translation contributor" },
+    { id: "c-ben", full_name: "Ben Odeh", role_title: "Dialect review", is_admin: false, show_in_credits: true, is_active: true, daily_submission_limit: 50, daily_audio_limit: 50, notes: "Dialect review contributor" },
+    { id: "c-jude", full_name: "Dr Jude A", role_title: "Clinical accuracy review", is_admin: false, show_in_credits: true, is_active: true, daily_submission_limit: 50, daily_audio_limit: 50, notes: "Clinical accuracy reviewer" },
+    { id: "c-james", full_name: "James Gabriel", role_title: "Proofreading", is_admin: false, show_in_credits: true, is_active: true, daily_submission_limit: 50, daily_audio_limit: 50, notes: "Proofreading contributor" },
+    { id: "c-peace", full_name: "Peace Onogwu", role_title: "Alala (Orokam) translation", is_admin: false, show_in_credits: true, is_active: true, daily_submission_limit: 50, daily_audio_limit: 50, notes: "Alala (Orokam) dialect contributor" }
   ];
 
   let supabaseClient = null;
@@ -203,6 +205,10 @@
     const clean = (code || "").trim();
     if (!clean) throw new Error("Please enter an access code.");
 
+    if (!(isLiveDb && supabaseClient)) {
+      throw new Error("Contributor sign-in requires the connected Phrasebook database. Offline/demo mode cannot authenticate contributors or administrators.");
+    }
+
     if (isLiveDb && supabaseClient) {
       const { data, error } = await supabaseClient.rpc("verify_contributor_code", { p_code: clean });
       if (error) throw new Error(error.message || "Code verification failed.");
@@ -230,6 +236,12 @@
   }
 
   function getSavedSession() {
+    // A browser-stored session is not an authentication authority. Require a live
+    // database connection before restoring a contributor/admin session.
+    if (!(isLiveDb && supabaseClient)) {
+      try { localStorage.removeItem(LOCAL_KEYS.session); } catch (_) {}
+      return null;
+    }
     return readLocal(LOCAL_KEYS.session, null);
   }
 
