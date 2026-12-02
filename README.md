@@ -9,18 +9,34 @@ Idoma is a tonal language where pitch patterns can change meaning, and written s
 - `index.html` — Main app shell, tabs, Listen Mode response cards, submission/audio forms, and Admin view
 - `css/styles.css` — Layout and high-contrast Bedside Mode styles
 - `js/config.js` — Supabase project URL and `anon` public key
-- `js/db.js` — Database/RPC client with automatic local/seed fallback so the app works immediately even before Supabase keys are entered
+- `js/db.js` — Supabase/RPC client; bundled seed data supports public phrase browsing, but contributor/admin authentication and protected writes require a live Supabase connection
 - `js/audio-matcher.js` — Microphone recording and candidate best-match comparison for Listen Mode
 - `js/app.js` — Phrase Finder, search/filters, Practice Mode, credits, moderation UI, and Admin controls
 - `data/seed-phrases.json` — Structured starter entries from the phrasebook draft (including syllables, phonetic hints, tone notes, and verification statuses)
 - `supabase/schema.sql` — PostgreSQL tables, `idoma-audio` storage bucket, RLS policies, and RPC functions for access codes, daily limits, duplicate/variation checks, and admin moderation
 
 ## Quick Setup
-1. Push all files to your GitHub repository and enable **GitHub Pages**.
-2. In **Supabase SQL Editor**, run `supabase/schema.sql`.
-3. Update the placeholder `access_code` values in `public.contributors` in Supabase.
-4. Paste your Supabase **Project URL** and **anon key** into `js/config.js` and push.
-5. Sign in with your Admin access code (`ADMIN-FUHSO-01` initially until changed) to manage contributors, approve phrase submissions/requests, and approve voice clips for all users.
+
+1. Push the repository to GitHub and enable **GitHub Pages**.
+2. In **Supabase SQL Editor**, run `supabase/schema.sql`. The schema creates the tables, policies and RPCs; it intentionally does **not** insert default contributors or access codes.
+3. In `js/config.js`, set the Supabase **Project URL** and **anon public key**. The anon key is intended for browser use; never put a service-role key in the client or repository.
+4. Create the first administrator directly in Supabase SQL Editor using a unique, high-entropy access code. Keep that code private and do not commit it to source control. For example:
+
+   ```sql
+   insert into public.contributors
+     (full_name, role_title, access_code, is_admin, show_in_credits, is_active)
+   values
+     ('Phrasebook Administrator', 'Administrator', '<REPLACE_WITH_A_PRIVATE_RANDOM_CODE>', true, false, true);
+   ```
+
+5. Sign in through the app with that privately provisioned administrator code. Use Admin Studio to create and manage contributor accounts; do not use a hard-coded or shared default code.
+
+### Authentication and offline behaviour
+
+- Public phrase browsing can use the bundled seed data when the live database is unavailable.
+- Contributor/admin sign-in is disabled without a live Supabase connection and server-side code verification.
+- Protected contributor actions, moderation and audio uploads require a valid active account verified by the Supabase RPCs.
+- Local/demo contributor records do not grant authentication or administrator privileges. There is no built-in default admin access code.
 
 ## Future AI Integration Path
 Because phrases, syllables, tone notes, and approved audio clips are stored in structured PostgreSQL tables (`phrases`, `audio_clips`), future AI features (such as clinical symptom clustering, study question generation, or reference audio matching) can query verified records directly rather than relying on unverified free-text guesswork.
