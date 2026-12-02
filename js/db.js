@@ -52,6 +52,23 @@
     }
   }
 
+  function readSession() {
+    try {
+      const raw = sessionStorage.getItem(LOCAL_KEYS.session);
+      return raw ? (JSON.parse(raw) ?? null) : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function writeSession(session) {
+    try {
+      sessionStorage.setItem(LOCAL_KEYS.session, JSON.stringify(session));
+    } catch (e) {
+      console.warn("Session storage warning:", e);
+    }
+  }
+
   function getTrayIds() {
     return new Set(readLocal(LOCAL_KEYS.tray, []));
   }
@@ -223,7 +240,7 @@
         daily_submission_limit: row.daily_submission_limit,
         daily_audio_limit: row.daily_audio_limit
       };
-      writeLocal(LOCAL_KEYS.session, session);
+      writeSession(session);
       return session;
     }
 
@@ -231,7 +248,7 @@
     const match = contribs.find((c) => c.access_code === clean && c.is_active !== false);
     if (!match) throw new Error("Code not found.");
     const session = { ...match };
-    writeLocal(LOCAL_KEYS.session, session);
+    writeSession(session);
     return session;
   }
 
@@ -240,13 +257,19 @@
     // database connection before restoring a contributor/admin session.
     if (!(isLiveDb && supabaseClient)) {
       try { localStorage.removeItem(LOCAL_KEYS.session); } catch (_) {}
+      try { sessionStorage.removeItem(LOCAL_KEYS.session); } catch (_) {}
       return null;
     }
-    return readLocal(LOCAL_KEYS.session, null);
+    // Remove any credential left by the previous persistent-storage version.
+    try { localStorage.removeItem(LOCAL_KEYS.session); } catch (_) {}
+    // Keep the verified access code only for the current browser tab session.
+    return readSession();
   }
 
   function clearSavedSession() {
-    localStorage.removeItem(LOCAL_KEYS.session);
+    try { sessionStorage.removeItem(LOCAL_KEYS.session); } catch (_) {}
+    // Also remove credentials left by the older localStorage implementation.
+    try { localStorage.removeItem(LOCAL_KEYS.session); } catch (_) {}
   }
 
   async function submitPhraseOrRequest(payload, session) {
