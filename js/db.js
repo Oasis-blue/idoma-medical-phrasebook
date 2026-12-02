@@ -260,6 +260,8 @@
       try { sessionStorage.removeItem(LOCAL_KEYS.session); } catch (_) {}
       return null;
     }
+    // Remove any credential left by the previous persistent-storage version.
+    try { localStorage.removeItem(LOCAL_KEYS.session); } catch (_) {}
     // Keep the verified access code only for the current browser tab session.
     return readSession();
   }
