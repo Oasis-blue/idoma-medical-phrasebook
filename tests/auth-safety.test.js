@@ -27,7 +27,7 @@ function loadDb({ live = false, savedSession = null, legacyLocalSession = null }
   };
   const context = { window, localStorage, sessionStorage, console, fetch: async () => ({ ok: true, json: async () => [] }), Promise, Date, Math, JSON, Blob, FileReader: function () {} };
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, "../js/db.js"), "utf8"), context);
-  return { db: window.PhraseDB, store };
+  return { db: window.PhraseDB, store, sessionStore };
 }
 
 test("offline/demo mode cannot authenticate contributors or administrators", async () => {
