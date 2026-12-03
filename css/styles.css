@@ -796,10 +796,11 @@ select:focus, input:focus, textarea:focus {
     flex-wrap: nowrap;
     overflow-x: auto;
     justify-content: flex-start;
-    scrollbar-width: none;
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
     -webkit-overflow-scrolling: touch;
   }
-  .tabs-nav::-webkit-scrollbar { display: none; }
+  .tabs-nav::-webkit-scrollbar { display: block; height: 7px; }
   .tab-btn {
     padding: 8px 11px;
     font-size: 0.78rem;
@@ -808,5 +809,55 @@ select:focus, input:focus, textarea:focus {
   }
   .notice-banner {
     bottom: 18px;
+  }
+}
+
+/* Consistent, accessible scrollbars for vertical panels and horizontal overflow areas.
+   The thumb stays visible on touch devices and follows the active theme. */
+:root {
+  --scrollbar-track: color-mix(in srgb, var(--surface-alt) 78%, var(--bg));
+  --scrollbar-thumb: color-mix(in srgb, var(--accent) 62%, var(--muted));
+  --scrollbar-thumb-hover: var(--accent-dark);
+}
+body.bedside-active {
+  --scrollbar-track: #182836;
+  --scrollbar-thumb: #0d9488;
+  --scrollbar-thumb-hover: #2dd4bf;
+}
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+*::-webkit-scrollbar-track {
+  background: var(--scrollbar-track);
+  border-radius: 999px;
+}
+*::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb);
+  border: 2px solid var(--scrollbar-track);
+  border-radius: 999px;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-thumb-hover);
+}
+*::-webkit-scrollbar-corner {
+  background: var(--scrollbar-track);
+}
+/* Keep the compact mobile section tabs scrollable without concealing the scrollbar. */
+@media (max-width: 768px) {
+  .tabs-nav {
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  }
+  .tabs-nav::-webkit-scrollbar {
+    display: block;
+    height: 7px;
+  }
+  .tabs-nav::-webkit-scrollbar-thumb {
+    min-width: 28px;
   }
 }
