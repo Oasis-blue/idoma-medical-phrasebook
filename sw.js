@@ -1,4 +1,4 @@
-const CACHE_NAME = "idoma-med-shell-v28.5";
+const CACHE_NAME = "idoma-med-shell-v28.6";
 const AUDIO_CACHE = "idoma-med-audio-v1";
 
 const CORE_ASSETS = [
