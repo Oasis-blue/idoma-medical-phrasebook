@@ -393,7 +393,12 @@ body.bedside-active {
   border-color: var(--accent);
 }
 
-.section-pills { scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
+.section-pills {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+}
 .section-pills::-webkit-scrollbar { height: 6px; }
 .section-pills::-webkit-scrollbar-thumb { background: var(--border); border-radius: 999px; }
 
@@ -690,7 +695,17 @@ body.bedside-active .sk {
   font-weight: 600;
 }
 
-.table-wrap { overflow-x: auto; margin-top: 12px; }
+.table-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  margin-top: 12px;
+}
+.table-wrap::-webkit-scrollbar { display: block; height: 8px; }
+.table-wrap::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: 999px; }
 .data-table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
 .data-table th, .data-table td { border-bottom: 1px solid var(--border); padding: 8px 6px; text-align: left; }
 
